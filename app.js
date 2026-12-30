@@ -370,7 +370,7 @@
     var cards = ls.map(function (l) {
       var open = openItems(l);
       var first = open[0];
-      var badge = first ? (first.e && first.e.length <= 2 ? '🔤' : first.e) : '📝';
+      var badge = first ? (/^[A-Za-zÄÖÜäöü0-9]$/.test(first.e || '') ? '🔤' : first.e) : '📝';
       var sub = open.length + ' offen · ' + eur(listTotal(l)) + (l.owner ? '' : ' · geteilt');
       return '<button class="card" data-act="open" data-id="' + l.id + '">' +
         '<span class="badge">' + esc(badge) + '</span>' +
