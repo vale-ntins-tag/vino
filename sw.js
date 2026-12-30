@@ -1,5 +1,5 @@
 /* VinoBlanco service worker: app shell cached, so the list opens in the shop without signal. */
-var CACHE = 'vinoblanco-v2';
+var CACHE = 'vinoblanco-v3';
 var FILES = ['./', './index.html', './style.css', './app.js', './products.js', './i18n.js', './manifest.json', './logo.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
