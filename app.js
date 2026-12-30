@@ -919,6 +919,8 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.acct) sync();
   });
+  window.addEventListener('online', function () { if (S.acct) { setStatus('busy'); sync(); } });
+  window.addEventListener('offline', function () { if (S.acct) setStatus('off'); });
   window.addEventListener('beforeunload', save);
 
   /* Test hook */

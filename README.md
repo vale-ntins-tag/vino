@@ -17,6 +17,8 @@ Live: https://vale-ntins-tag.github.io/korb/
   "bought again and again" view with the average interval per product.
 - **Prices**: every price is an estimate and can be overridden per product; overrides feed
   the statistics.
+- **Offline**: installable web app with a service worker; the shell is cached, every change
+  is written to `localStorage` first and pushed once the connection is back.
 - **Sync**: name + passphrase account, data stored in Cloudflare KV, polled every 20 s.
   Last write wins per item, so two devices can edit the same list.
 - **Shared lists**: every list has a 6-character code. Whoever enters the code gets the list
@@ -32,6 +34,7 @@ Live: https://vale-ntins-tag.github.io/korb/
 | `products.js` | product database (`[name, emoji, price, unit]` per category) |
 | `style.css` | layout and tiles |
 | `worker.js` | Cloudflare Worker: `/auth`, `/sync`, `/join`, `/leave`, `/delete`, `/rotate` |
+| `sw.js` | service worker: offline app shell |
 | `manifest.json`, `icon.svg` | installable web app + icon |
 
 ## Run locally
