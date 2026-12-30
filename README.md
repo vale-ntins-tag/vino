@@ -12,6 +12,8 @@ Live: https://vale-ntins-tag.github.io/korb/
   discount-supermarket price. Search across everything or browse by category.
 - **Unknown products**: anything not in the database becomes a tile with its first letter,
   is saved as a custom product and can later be moved into the database.
+- **German and English**: the whole UI and every product name switch language (DE/EN in
+  Settings or the header pill); searches match both languages.
 - **Lists**: multiple lists, quantities, tick items off, clean up finished items.
 - **Statistics**: spend this month, average per shopping trip, six-month chart, and a
   "bought again and again" view with the average interval per product.
@@ -32,6 +34,7 @@ Live: https://vale-ntins-tag.github.io/korb/
 | `index.html` | app shell |
 | `app.js` | state, views, sync client |
 | `products.js` | product database (`[name, emoji, price, unit]` per category) |
+| `i18n.js` | English product and category names |
 | `style.css` | layout and tiles |
 | `worker.js` | Cloudflare Worker: `/auth`, `/sync`, `/join`, `/leave`, `/delete`, `/rotate` |
 | `sw.js` | service worker: offline app shell |
