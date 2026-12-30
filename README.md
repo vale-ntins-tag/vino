@@ -1,10 +1,10 @@
-# VinoBlanco
+# Vino
 
 A shopping-list web app in the style of Bring!: a big product database with tiles, prices,
 spend statistics and shared lists. Plain HTML/CSS/JS on GitHub Pages, synced through a small
 Cloudflare Worker with KV storage. No build step, no framework.
 
-Live: https://vale-ntins-tag.github.io/vinoblanco/
+Live: https://vale-ntins-tag.github.io/vino/
 
 ## What it does
 
