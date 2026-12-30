@@ -5,7 +5,7 @@
   /* ================= Brand ================= */
   var BRAND = { name: 'VinoBlanco', tag: 'Einkaufslisten', logo: 'logo.png' };
   var logoImg = function (cls) { return '<img class="' + cls + '" src="' + BRAND.logo + '" alt="">'; };
-  var VERSION = '2.0.0';
+  var VERSION = '2.1.0';
   var SYNC_URL = 'https://korb-sync.v-bargstaedt.workers.dev';
   var LS = 'korb.v1'; // keep the old key: the name changed, the stored data must not
 
@@ -64,7 +64,7 @@
   /* ================= State ================= */
   function fresh() {
     return { acct: null, refs: [], lists: {}, hist: [], custom: [], prices: {},
-      lang: 'de', ui: { view: 'lists', listId: null }, status: 'local', lastSync: 0 };
+      lang: 'de', theme: 'dark', ui: { view: 'lists', listId: null }, status: 'local', lastSync: 0 };
   }
   var S = fresh();
   try {
@@ -78,6 +78,15 @@
     }
   } catch (e) { }
   if (S.lang !== 'en') S.lang = 'de';
+  if (S.theme !== 'light') S.theme = 'dark';
+
+  function applyTheme() {
+    var t = S.theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'light' ? '#f5f3ef' : '#0b0c0f');
+  }
+  applyTheme();
 
   /* i18n: German text first, English second */
   function L_(de, en) { return S.lang === 'en' ? en : de; }
@@ -387,9 +396,11 @@
   function emojiFor(k) { var p = lookup(k); return (p && p.e) || String(k || '?').charAt(0).toUpperCase(); }
   function isLetterTile(e) { return /^[A-Za-zÄÖÜäöü0-9]$/.test(e || ''); }
 
+  var SVG = {'lists': '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>', 'stats': '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', 'settings': '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64 1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>', 'back': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>', 'edit': '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', 'share': '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1L11.5 4.4"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg>'};
+
   /* ================= Views ================= */
   function tabs(active) {
-    var t = [['lists', '🧺', L_('Listen', 'Lists')], ['stats', '📊', L_('Statistik', 'Stats')], ['settings', '⚙️', L_('Einstellungen', 'Settings')]];
+    var t = [['lists', '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>', L_('Listen', 'Lists')], ['stats', '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', L_('Statistik', 'Stats')], ['settings', '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64 1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>', L_('Einstellungen', 'Settings')]];
     return '<nav class="tabbar">' + t.map(function (x) {
       return '<button data-act="nav" data-to="' + x[0] + '" class="' + (active === x[0] ? 'on' : '') + '">' +
         '<span class="ti">' + x[1] + '</span>' + x[2] + '</button>';
@@ -462,10 +473,10 @@
     }
 
     return '<header class="topbar">' +
-      '<button class="icon ghost" data-act="nav" data-to="lists">‹</button>' +
+      '<button class="icon ghost" data-act="nav" data-to="lists" aria-label="' + L_('Zurück', 'Back') + '">' + SVG.back + '</button>' +
       '<div class="title">' + esc(l.name) + '</div>' +
-      '<button class="icon ghost" data-act="rename" data-id="' + l.id + '">✏️</button>' +
-      '<button class="icon ghost" data-act="share" data-id="' + l.id + '">🔗</button>' +
+      '<button class="icon ghost" data-act="rename" data-id="' + l.id + '" aria-label="' + L_('Umbenennen', 'Rename') + '">' + SVG.edit + '</button>' +
+      '<button class="icon ghost" data-act="share" data-id="' + l.id + '" aria-label="' + L_('Teilen', 'Share') + '">' + SVG.share + '</button>' +
       '</header>' +
       '<main class="page">' + body + '</main>' +
       '<button class="fab" data-act="add" data-id="' + l.id + '">+</button>' + tabs('lists');
@@ -545,6 +556,11 @@
 
     return '<header class="topbar"><div class="title">' + L_('Einstellungen', 'Settings') + '</div></header>' +
       '<main class="page">' +
+      '<div class="sectionhead"><span>' + L_('Design', 'Design') + '</span></div>' +
+      '<div class="rows"><div class="row"><span class="ic">' + (S.theme === 'light' ? '☀️' : '🌙') + '</span><span class="t"><span class="n">' +
+      L_('Dunkel / Hell', 'Dark / Light') + '</span><span class="d">' + L_('Farben der App', 'App colours') + '</span></span>' +
+      '<span class="r"><button class="btn small" data-act="theme" data-v="dark">' + L_('Dunkel', 'Dark') + '</button> ' +
+      '<button class="btn small" data-act="theme" data-v="light">' + L_('Hell', 'Light') + '</button></span></div></div>' +
       '<div class="sectionhead"><span>' + L_('Sprache', 'Language') + '</span></div>' +
       '<div class="rows"><div class="row"><span class="ic">🌐</span><span class="t"><span class="n">Deutsch / English</span>' +
       '<span class="d">' + L_('Sprache der App', 'App language') + '</span></span>' +
@@ -928,6 +944,9 @@
       }
       case 'logout':
         S.acct = null; setStatus('local'); save(); render(); toast(L_('Abgemeldet', 'Signed out')); break;
+      case 'theme':
+        S.theme = el.getAttribute('data-v') === 'light' ? 'light' : 'dark';
+        applyTheme(); save(); render(); break;
       case 'syncNow': sync().then(function () { render(); }); break;
       case 'setLang':
         S.lang = el.getAttribute('data-lang') === 'en' ? 'en' : 'de';
@@ -1005,6 +1024,7 @@
   /* Test hook */
   window.__korb = {
     S: S, sync: sync, addProduct: addProduct, addCustom: addCustom, toggleItem: toggleItem,
-    computeStats: computeStats, PRODUCTS: PRODUCTS, render: render, setLang: function (l) { S.lang = l; save(); render(); }
+    computeStats: computeStats, PRODUCTS: PRODUCTS, render: render, setLang: function (l) { S.lang = l; save(); render(); },
+    setTheme: function (t) { S.theme = t === 'light' ? 'light' : 'dark'; applyTheme(); save(); render(); }
   };
 })();

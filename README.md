@@ -12,6 +12,8 @@ Live: https://vale-ntins-tag.github.io/vinoblanco/
   discount-supermarket price. Search across everything or browse by category.
 - **Unknown products**: anything not in the database becomes a tile with its first letter,
   is saved as a custom product and can later be moved into the database.
+- **Dark and light design**: dark by default, light optional, switched in Settings (the choice
+  is stored per device); the palette lives in CSS variables in `style.css`.
 - **German and English**: the whole UI and every product name switch language (DE/EN in
   Settings or the header pill); searches match both languages.
 - **Lists**: multiple lists, quantities, tick items off, clean up finished items.
