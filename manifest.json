@@ -1,6 +1,6 @@
 {
-  "name": "VinoBlanco",
-  "short_name": "VinoBlanco",
+  "name": "Vino",
+  "short_name": "Vino",
   "description": "Einkaufslisten mit Produktdatenbank, Preisen, Statistik und geteilten Listen.",
   "start_url": "./",
   "scope": "./",
