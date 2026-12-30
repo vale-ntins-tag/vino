@@ -1,9 +1,9 @@
-/* VinoBlanco - Einkaufsliste / shopping list */
+/* Vino - Einkaufsliste / shopping list */
 (function () {
   'use strict';
 
   /* ================= Brand ================= */
-  var BRAND = { name: 'VinoBlanco', tag: 'Einkaufslisten', logo: 'logo.png' };
+  var BRAND = { name: 'Vino', tag: 'Einkaufslisten', logo: 'logo.png' };
   var logoImg = function (cls) { return '<img class="' + cls + '" src="' + BRAND.logo + '" alt="">'; };
   var VERSION = '2.1.0';
   var SYNC_URL = 'https://korb-sync.v-bargstaedt.workers.dev';
