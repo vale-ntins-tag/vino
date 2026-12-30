@@ -1,6 +1,6 @@
-/* Korb service worker: app shell cached, so the list opens in the shop without signal. */
-var CACHE = 'korb-v2';
-var FILES = ['./', './index.html', './style.css', './app.js', './products.js', './i18n.js', './manifest.json', './icon.svg'];
+/* VinoBlanco service worker: app shell cached, so the list opens in the shop without signal. */
+var CACHE = 'vinoblanco-v1';
+var FILES = ['./', './index.html', './style.css', './app.js', './products.js', './i18n.js', './manifest.json', './logo.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

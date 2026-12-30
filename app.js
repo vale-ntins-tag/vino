@@ -1,12 +1,13 @@
-/* Korb - Einkaufsliste / shopping list (placeholder name; swap BRAND below) */
+/* VinoBlanco - Einkaufsliste / shopping list */
 (function () {
   'use strict';
 
   /* ================= Brand ================= */
-  var BRAND = { name: 'Korb', tag: 'Einkaufslisten', logo: '🧺' };
-  var VERSION = '1.1.0';
+  var BRAND = { name: 'VinoBlanco', tag: 'Einkaufslisten', logo: 'logo.png' };
+  var logoImg = function (cls) { return '<img class="' + cls + '" src="' + BRAND.logo + '" alt="">'; };
+  var VERSION = '2.0.0';
   var SYNC_URL = 'https://korb-sync.v-bargstaedt.workers.dev';
-  var LS = 'korb.v1';
+  var LS = 'korb.v1'; // keep the old key: the name changed, the stored data must not
 
   /* ================= Helpers ================= */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -413,14 +414,14 @@
     }).join('');
 
     return '<header class="topbar">' +
-      '<div class="brand"><span class="mark">' + BRAND.logo + '</span>' +
+      '<div class="brand"><span class="mark">' + logoImg('markimg') + '</span>' +
       '<div><div class="bname">' + esc(BRAND.name) + '</div><div class="btag">' +
       esc(S.lang === 'en' ? 'Shopping lists' : BRAND.tag) + '</div></div></div>' +
       '<span id="syncDot" class="sync"></span>' + langPill() +
       '</header>' +
       '<main class="page">' +
       (ls.length ? '<div class="cards">' + cards + '</div>'
-        : '<div class="empty"><span class="big">🧺</span>' + L_('Noch keine Liste.<br>Leg deine erste Einkaufsliste an.', 'No list yet.<br>Create your first shopping list.') + '</div>') +
+        : '<div class="empty"><span class="big">' + logoImg('bigimg') + '</span>' + L_('Noch keine Liste.<br>Leg deine erste Einkaufsliste an.', 'No list yet.<br>Create your first shopping list.') + '</div>') +
       '<div class="rowbtns"><button class="btn primary" data-act="newList">+ ' + L_('Neue Liste', 'New list') + '</button>' +
       '<button class="btn" data-act="join">' + L_('Beitreten', 'Join') + '</button></div>' +
       '<p class="hint">' + L_('Tippe in einer Liste auf ein Produkt, um es abzuhaken. Gedrückt halten öffnet Menge und Preis.',
@@ -562,10 +563,10 @@
       '<span class="d">' + Object.keys(S.prices).length + ' ' + L_('geänderte Preise', 'changed prices') + '</span></span>' +
       '<span class="r"><button class="btn small" data-act="resetPrices">' + L_('Zurücksetzen', 'Reset') + '</button></span></div></div>' +
       '<div class="sectionhead"><span>' + L_('Über', 'About') + '</span></div>' +
-      '<div class="rows"><div class="row"><span class="ic">' + BRAND.logo + '</span><span class="t"><span class="n">' + esc(BRAND.name) + ' ' + VERSION + '</span>' +
+      '<div class="rows"><div class="row"><span class="ic">' + logoImg('icimg') + '</span><span class="t"><span class="n">' + esc(BRAND.name) + ' ' + VERSION + '</span>' +
       '<span class="d">' + PRODUCTS.length + ' ' + L_('Produkte in der Datenbank · Preise sind Schätzungen', 'products in the database · prices are estimates') + '</span></span></div></div>' +
-      '<p class="hint">' + L_('Name und Logo sind Platzhalter und werden ausgetauscht, sobald du sie festlegst.',
-        'Name and logo are placeholders and get swapped once you settle on them.') + '</p>' +
+      '<p class="hint">' + L_('Zum Installieren: im Browser-Menü „Zum Startbildschirm hinzufügen“.',
+        'To install: browser menu, “Add to Home Screen”.') + '</p>' +
       '</main>' + tabs('settings');
   }
 

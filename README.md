@@ -1,10 +1,10 @@
-# Korb
+# VinoBlanco
 
 A shopping-list web app in the style of Bring!: a big product database with tiles, prices,
 spend statistics and shared lists. Plain HTML/CSS/JS on GitHub Pages, synced through a small
 Cloudflare Worker with KV storage. No build step, no framework.
 
-Live: https://vale-ntins-tag.github.io/korb/
+Live: https://vale-ntins-tag.github.io/vinoblanco/
 
 ## What it does
 
@@ -38,7 +38,8 @@ Live: https://vale-ntins-tag.github.io/korb/
 | `style.css` | layout and tiles |
 | `worker.js` | Cloudflare Worker: `/auth`, `/sync`, `/join`, `/leave`, `/delete`, `/rotate` |
 | `sw.js` | service worker: offline app shell |
-| `manifest.json`, `icon.svg` | installable web app + icon |
+| `manifest.json`, `icon-192.png`, `icon-512.png`, `icon-180.png` | installable web app + icons |
+| `logo.png` | the logo, transparent, used in the header and in Settings |
 
 ## Run locally
 
@@ -54,8 +55,13 @@ worker; without an account everything stays in `localStorage`.
 
 ## Changing name and logo
 
-- `BRAND` at the top of `app.js` (name, tagline, logo character).
-- `icon.svg` for the icon, `manifest.json` for the home-screen name.
+- `BRAND` at the top of `app.js` (name, tagline, logo image).
+- `logo.png` (transparent, header and Settings), `icon-192.png` / `icon-512.png` (home
+  screen, favicon), `icon-180.png` (iOS home screen), `manifest.json` (app name).
+- Regenerate the PNGs from the source artwork: white background removed for `logo.png`,
+  artwork centred on a square white canvas with about 10% padding for the icons.
+
+The logo is artwork Valentin picked himself; check the rights before publishing it widely.
 
 ## Data model
 
