@@ -1,0 +1,14 @@
+{
+  "name": "Korb",
+  "short_name": "Korb",
+  "description": "Einkaufslisten mit Produktdatenbank, Preisen, Statistik und geteilten Listen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4f0",
+  "theme_color": "#c2182b",
+  "lang": "de",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
