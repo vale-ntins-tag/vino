@@ -26,7 +26,7 @@
     return Number(n).toFixed(2).replace('.', ',') + ' €';
   };
   var DAY = 86400000;
-  var dayKey = function (t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  var dayKey = function (t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   var relDays = function (t) {
     var d = Math.floor((Date.now() - t) / DAY);
     if (d <= 0) return 'heute';
@@ -341,7 +341,7 @@
       if (ds.length > 1) {
         var t0 = new Date(ds[0] + 'T12:00:00').getTime();
         var t1 = new Date(ds[ds.length - 1] + 'T12:00:00').getTime();
-        gap = (t1 - t0) / DAY / (ds.length - 1);
+        gap = Math.max(0, (t1 - t0) / DAY / (ds.length - 1));
       }
       return { n: o.n, count: o.count, sum: o.sum, qty: o.qty, last: o.last, gap: gap, days: ds.length };
     }).sort(function (a, b) { return b.count - a.count || b.sum - a.sum; });
@@ -445,7 +445,7 @@
     var repeats = st.repeats.filter(function (r) { return r.count > 1; }).slice(0, 12);
     var rows = repeats.map(function (r) {
       var prod = lookup(r.n);
-      var gap = r.days > 1 ? 'alle ~' + Math.max(1, Math.round(r.gap)) + ' Tage' : 'unregelmäßig';
+      var gap = (r.days > 1 && r.gap >= 1) ? 'alle ~' + Math.round(r.gap) + ' Tage' : 'unregelmäßig';
       return '<div class="row"><span class="ic">' + esc((prod && prod.e) || r.n.charAt(0).toUpperCase()) + '</span>' +
         '<span class="t"><span class="n">' + esc(r.n) + '</span>' +
         '<span class="d">' + r.count + '× gekauft · ' + gap + ' · zuletzt ' + relDays(r.last) + '</span></span>' +
