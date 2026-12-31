@@ -46,6 +46,13 @@
   var EN = window.KORB_EN || {};
   var TAGS = window.KORB_TAGS || {};
   var CATS_EN = window.KORB_CATS_EN || {};
+  /* Markennamen (in den Tags mit "+" markiert): dafuer nur Treffer an Wortgrenzen */
+  var BRANDS = {};
+  Object.keys(TAGS).forEach(function (k) {
+    String(TAGS[k]).split(/\s+/).forEach(function (w) {
+      if (w.charAt(0) === '+') BRANDS[norm(w.slice(1))] = 1;
+    });
+  });
   (function () {
     var src = window.KORB_PRODUCTS || {};
     Object.keys(src).forEach(function (cat) {
@@ -640,19 +647,20 @@
     var all = addCandidates();
     if (!q) return all;
     var words = q.split(' ').filter(Boolean);
+    var strict = words.length === 1 && BRANDS[q] === 1; /* Markensuche: keine Zufallstreffer mitten im Wort */
     var hits = [];
     all.forEach(function (p) {
-      var name = norm(p.n + ' ' + (p.en || ''));
+      var nDe = norm(p.n);
+      var nEn = norm(p.en || '');
       var tags = norm((p.t || '') + ' ' + p.c + ' ' + (CATS_EN[p.c] || ''));
-      var hay = name + ' ' + tags;
+      var hay = nDe + ' ' + nEn + ' ' + tags;
       for (var i = 0; i < words.length; i++) { if (hay.indexOf(words[i]) < 0) return; }
       var score;
-      if (name === q) score = 0;
-      else if (atWord(name, q)) score = 1;      /* Name faengt mit dem Wort an */
-      else if (atWord(tags, q)) score = 2;      /* verwandter Begriff (Marke, Synonym) */
-      else if (name.indexOf(q) >= 0) score = 3;
-      else if (tags.indexOf(q) >= 0) score = 4;
-      else score = 5;
+      if (nDe === q || nEn === q) score = 0;
+      else if (atWord(nDe, q) || atWord(nEn, q)) score = 1;  /* Name faengt mit dem Wort an */
+      else if (atWord(tags, q)) score = 2;                   /* verwandter Begriff (Marke, Synonym) */
+      else if (!strict && nDe.indexOf(q) >= 0) score = 3;    /* im deutschen Namen enthalten (Meersalz) */
+      else return;  /* nur zufaellig im englischen Namen oder mitten im Tag: kein Treffer */
       hits.push({ s: score, p: p });
     });
     hits.sort(function (a, b) { return a.s - b.s || a.p.n.localeCompare(b.p.n, 'de'); });

@@ -426,6 +426,7 @@ window.KORB_PRODUCTS = {
     ["Weiße Schokolade", "🍫", 1.19, "100 g"],
     ["Gummibärchen", "🍬", 1.19, "200 g"],
     ["Lakritz", "🍬", 1.49, "200 g"],
+    ["Cracker", "🍘", 1.29, "Packung"],
     ["Butterkekse", "🍪", 1.29, "200 g"],
     ["Kekse", "🍪", 1.49, "Packung"],
     ["Waffeln", "🧇", 1.49, "Packung"],
@@ -834,11 +835,14 @@ window.KORB_PRODUCTS = {
 })();
 
 /* Verwandte Suchbegriffe: Marken, Synonyme, gebraeuchliche Kurzformen.
+   Ein "+" vor einem Wort markiert einen Markennamen: danach wird nur noch an Wortgrenzen
+   gesucht, damit "Ritz" nicht auch "Lakritz" oder "Apfelsch(orle)"-Treffer liefert.
    Suche findet damit auch Produkte, die den Begriff nicht im Namen haben
    (z. B. "Ritz" -> Butterkekse, "Klopapier" -> Toilettenpapier). */
 window.KORB_TAGS = {
   /* Brot & Backwaren */
-  "Butterkekse": "Ritz Cracker Keks Biscuits",
+  "Cracker": "+Ritz +TUC Salzcracker salzig Knabberei",
+  "Butterkekse": "+Leibniz Keks Biscuits",
   "Kekse": "Keks Biscuits Butterkekse Plaetzchen",
   "Keksmischung": "Kekse Biscuits Gebaeck",
   "Cookies": "Kekse Cookies Biscuits",
@@ -858,18 +862,18 @@ window.KORB_TAGS = {
   "Waffeln": "Waffel",
 
   /* Suesses & Snacks */
-  "Chips": "Crisps Chipsy Knabberei Snack",
+  "Chips": "Crisps Knabberei Snack",
   "Salzstangen": "Salzstangen Knabberei Snack",
   "Popcorn": "Popcorn Kino Snack",
   "Gummibaerchen": "Haribo Gummibaeren Suessigkeiten",
-  "Gummibärchen": "Haribo Gummibaeren Suessigkeiten",
-  "Fruchtgummi": "Haribo Weingummi Suessigkeiten",
+  "Gummibärchen": "+Haribo Gummibaeren Suessigkeiten",
+  "Fruchtgummi": "+Haribo Weingummi Suessigkeiten",
   "Lakritz": "Lakritz Suessholz",
-  "Schokolade Vollmilch": "Milka Schoko Schokolade Tafel",
+  "Schokolade Vollmilch": "+Milka Schoko Schokolade Tafel",
   "Zartbitterschokolade": "Schoko dunkle Schokolade",
   "Weiße Schokolade": "Schoko weisse Schokolade",
   "Nussschokolade": "Schoko Nuss",
-  "Schokoriegel": "Snickers Mars Twix Riegel",
+  "Schokoriegel": "+Snickers +Mars +Twix Riegel",
   "Müsliriegel": "Riegel Snack",
   "Studentenfutter": "Nussmix Trockenobst",
   "Salzmandeln": "Nuesse Mandeln Snack",
@@ -883,14 +887,14 @@ window.KORB_TAGS = {
   "Kaugummi": "Kaugummi",
 
   /* Getraenke */
-  "Cola": "Coca Cola Coke Limo",
-  "Cola Zero": "Coca Cola Zero Coke Light Limo",
+  "Cola": "+Coca +Cola +Coke Limo",
+  "Cola Zero": "+Coca +Cola +Coke Zero Light Limo",
   "Fanta": "Orangenlimonade Limo",
-  "Sprite": "Zitronenlimonade Limo 7up",
+  "Sprite": "+7up Zitronenlimonade Limo",
   "Limonade": "Limo",
   "Wasser still": "Mineralwasser Wasser",
   "Wasser sprudel": "Mineralwasser Sprudel Wasser",
-  "Energydrink": "Red Bull Monster Energy",
+  "Energydrink": "+Monster Energy Red Bull",
   "Eistee": "Eistee Ice Tea",
   "Bier": "Pils Bier",
   "Sekt": "Champagner Prosecco",
@@ -899,16 +903,16 @@ window.KORB_TAGS = {
   /* Kaffee & Tee */
   "Kaffee gemahlen": "Kaffee Kaffeepulver",
   "Kaffeebohnen": "Kaffee Bohnen",
-  "Kaffeekapseln": "Nespresso Kapseln",
-  "Kaffeepads": "Senseo Pads",
+  "Kaffeekapseln": "+Nespresso Kapseln",
+  "Kaffeepads": "+Senseo Pads",
   "Espresso": "Espresso Kaffee",
 
   /* Vorrat & Konserven */
-  "Nuss-Nugat-Creme": "Nutella Schokocreme Brotaufstrich",
+  "Nuss-Nugat-Creme": "+Nutella Schokocreme Brotaufstrich",
   "Marmelade": "Konfituere Brotaufstrich",
   "Erdbeerkonfitüre": "Marmelade Konfituere",
   "Erdnussbutter": "Peanut Butter Erdnuss",
-  "Ketchup": "Heinz Ketchup",
+  "Ketchup": "+Heinz Ketchup",
   "Mayonnaise": "Mayo",
   "Haferflocken": "Porridge Oats Fruehstueck",
   "Cornflakes": "Fruehstueck Cerealien",
@@ -932,7 +936,7 @@ window.KORB_TAGS = {
 
   /* Milch & Eier */
   "Milch": "Vollmilch Milch",
-  "Margarine": "Rama Margarine",
+  "Margarine": "+Rama Margarine",
   "Joghurt natur": "Joghurt Naturjoghurt",
   "Eier": "Eier Ei",
 
@@ -944,7 +948,7 @@ window.KORB_TAGS = {
   /* Fleisch & Fisch */
   "Hähnchenbrust": "Haehnchen Chicken Huhn",
   "Hack gemischt": "Hackfleisch Faschiertes",
-  "Fischstäbchen": "Iglo Fischstaebchen",
+  "Fischstäbchen": "+Iglo Fischstaebchen",
 
   /* Obst & Gemuese */
   "Äpfel": "Apfel",
@@ -962,18 +966,18 @@ window.KORB_TAGS = {
 
   /* Haushalt & Drogerie */
   "Toilettenpapier": "Klopapier WC Papier",
-  "Küchenrolle": "Zewa Kuechenpapier",
-  "Taschentücher": "Tempo Taschentuecher",
-  "Spülmittel": "Pril Spueli",
-  "Geschirrspültabs": "Somat Finish Tabs",
-  "Waschmittel": "Persil Ariel Waschpulver",
+  "Küchenrolle": "+Zewa Kuechenpapier",
+  "Taschentücher": "+Tempo Taschentuecher",
+  "Spülmittel": "+Pril Spueli",
+  "Geschirrspültabs": "+Somat +Finish Tabs",
+  "Waschmittel": "+Persil +Ariel Waschpulver",
   "Müllbeutel": "Muellsack Muellbeutel",
   "Frischhaltefolie": "Frischhaltefolie Klarsichtfolie",
   "Alufolie": "Aluminiumfolie Alufolie",
   "Zahnpasta": "Zahncreme",
   "Shampoo": "Haarwaesche",
   "Batterien": "AA AAA Batterie",
-  "Pflaster": "Hansaplast Pflaster",
+  "Pflaster": "+Hansaplast Pflaster",
   "Schmerztabletten": "Ibuprofen Paracetamol",
   "Sonnencreme": "Sonnenmilch",
   "Katzenstreu": "Katzenstreu",
