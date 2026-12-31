@@ -170,10 +170,13 @@
     return l;
   }
 
-  function addProduct(l, prod) {
+  function addProduct(l, prod, qty, amt) {
+    var n = (qty && qty > 0) ? qty : 1;
+    var flag = amtFlag(prod, amt) ? 1 : 0;
     var ex = (l.items || []).filter(function (i) { return !i.del && norm(i.k) === norm(prod.n); })[0];
     if (ex) {
-      ex.q = (ex.q || 1) + 1; ex.u = nowU();
+      ex.q = (ex.q || 1) + n; ex.u = nowU();
+      if (flag) ex.am = 1;
       if (ex.done) {
         ex.done = 0;
         if (ex.h) { S.hist.forEach(function (h) { if (h.id === ex.h) { h.del = 1; h.u = nowU(); } }); ex.h = null; }
@@ -181,23 +184,23 @@
     } else {
       l.items.push({
         id: uid(), k: prod.n, e: prod.e, c: prod.c || 'Eigene',
-        p: priceFor(prod.n, prod.p == null ? 0 : prod.p), q: 1, done: 0, at: Date.now(), u: nowU()
+        p: priceFor(prod.n, prod.p == null ? 0 : prod.p), q: n, am: flag, done: 0, at: Date.now(), u: nowU()
       });
     }
     touch(l);
   }
 
-  function addCustom(l, name) {
+  function addCustom(l, name, qty) {
     var clean = String(name || '').trim().slice(0, 40);
     if (!clean) return;
     var known = lookup(clean);
-    if (known) { addProduct(l, known); return; }
+    if (known) { addProduct(l, known, qty); return; }
     var c = S.custom.filter(function (x) { return norm(x.n) === norm(clean); })[0];
     if (!c) {
       c = { n: clean, e: clean.charAt(0).toUpperCase(), at: Date.now() };
       S.custom.push(c);
     }
-    addProduct(l, { n: clean, e: c.e, p: 0, c: 'Eigene' });
+    addProduct(l, { n: clean, e: c.e, p: 0, c: 'Eigene' }, qty);
   }
 
   function toggleItem(l, it) {
@@ -454,7 +457,8 @@
     return '<button class="tile' + (it.done ? ' done' : '') + '" style="--c:' + catColor(it.c || (lookup(it.k) || {}).c) + '"' +
       ' data-act="toggle" data-id="' + it.id + '">' + em +
       '<span class="nm">' + esc(disp(it.k)) + '</span>' +
-      ((it.q || 1) > 1 ? '<span class="qty">' + it.q + '</span>' : '') +
+      ((amountText(it) ? '<span class="qty">' + esc(amountText(it)) + '</span>'
+        : ((it.q || 1) !== 1 ? '<span class="qty">' + esc(fmtNum(it.q || 1)) + '</span>' : ''))) +
       '</button>';
   }
 
@@ -625,6 +629,106 @@
 
   var addState = { q: '' };
 
+  /* ---------- Mengen aus der Eingabe ----------
+     "500g Kirschtomaten", "1,5 kg Kartoffeln", "3 Äpfel", "2 Packungen Milch".
+     Erkannt wird die Menge vorne oder hinten; der Rest ist der Produktname. */
+  var AMT_UNITS = {
+    g: ['g', 1], gr: ['g', 1], gramm: ['g', 1], gram: ['g', 1], mg: ['g', 0.001],
+    kg: ['g', 1000], kilo: ['g', 1000], kilogramm: ['g', 1000],
+    ml: ['ml', 1], l: ['ml', 1000], liter: ['ml', 1000], litre: ['ml', 1000],
+    stk: ['ct', 1], stck: ['ct', 1], stueck: ['ct', 1], 'stück': ['ct', 1], st: ['ct', 1], x: ['ct', 1],
+    pack: ['ct', 1], packung: ['ct', 1], packungen: ['ct', 1], pck: ['ct', 1], pkg: ['ct', 1],
+    dose: ['ct', 1], dosen: ['ct', 1], glas: ['ct', 1], glaeser: ['ct', 1], gläser: ['ct', 1],
+    flasche: ['ct', 1], flaschen: ['ct', 1], beutel: ['ct', 1], bund: ['ct', 1], becher: ['ct', 1],
+    rolle: ['ct', 1], rollen: ['ct', 1], tube: ['ct', 1], kasten: ['ct', 1], spray: ['ct', 1],
+    wuerfel: ['ct', 1], 'würfel': ['ct', 1], topf: ['ct', 1], stange: ['ct', 1], schale: ['ct', 1],
+    wl: ['ct', 1]
+  };
+  var NUMRE = '(\\d+(?:[.,]\\d+)?)';
+
+  function amtNum(x) { return parseFloat(String(x).replace(',', '.')) || 0; }
+  function fmtNum(x) {
+    var n = Math.round(x * 100) / 100;
+    return (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : String(n).replace('.', ','));
+  }
+
+  /* Einheit eines Datenbank-Eintrags: "500 g" -> {mult:500,base:'g'}, "Stück" -> {mult:1,base:'ct'} */
+  function unitOf(u) {
+    var s = String(u || '').replace(',', '.').replace(/\.$/, '').trim().toLowerCase();
+    if (!s) return null;
+    var m = s.match(new RegExp('^' + NUMRE + '\\s*([a-zäöüß]*)$'));
+    if (m) {
+      var def = AMT_UNITS[m[2]];
+      if (!def) return null;
+      return { mult: amtNum(m[1]) * def[1], base: def[0] };
+    }
+    var d = AMT_UNITS[s];
+    return d ? { mult: d[1], base: d[0] } : null;
+  }
+
+  function parseAmount(raw) {
+    var t = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    /* Zahl vorne: "500g Kirschtomaten", "2 Kirschtomaten", "2x Milch" */
+    var m = t.match(new RegExp('^' + NUMRE + '\\s*([a-zäöüß]*)\\s*(.*)$', 'i'));
+    if (m) {
+      var u = m[2].toLowerCase();
+      var tail = (m[2] + ' ' + m[3]).trim();
+      if (u && AMT_UNITS[u]) {
+        var def = AMT_UNITS[u];
+        if (!m[3]) return null;                    /* nur "500 g" ohne Produkt */
+        return {
+          qty: amtNum(m[1]) * def[1], base: def[0], bare: (u === 'x'),
+          rest: m[3].trim(), label: fmtNum(amtNum(m[1])) + ' ' + m[2]
+        };
+      }
+      if (tail) return { qty: amtNum(m[1]), base: 'ct', bare: true, rest: tail, label: fmtNum(amtNum(m[1])) };
+      return null;
+    }
+    /* Zahl hinten: "Kirschtomaten 500g" */
+    var m2 = t.match(new RegExp('^(.+?)\\s+' + NUMRE + '\\s*([a-zäöüß]+)\\.?$', 'i'));
+    if (m2) {
+      var d2 = AMT_UNITS[m2[3].toLowerCase()];
+      if (d2) {
+        return {
+          qty: amtNum(m2[2]) * d2[1], base: d2[0], bare: false,
+          rest: m2[1].trim(), label: fmtNum(amtNum(m2[2])) + ' ' + m2[3]
+        };
+      }
+    }
+    return null;
+  }
+
+  /* Wie viele Einheiten (Packungen) sind das fuer dieses Produkt? */
+  function packsFor(prod, amt) {
+    if (!amt) return 1;
+    if (amt.bare) return amt.qty;
+    var pu = unitOf(prod.u);
+    if (!pu) return amt.base === 'ct' ? amt.qty : null;
+    var packs = null;
+    if (pu.base === amt.base && pu.mult) packs = amt.qty / pu.mult;
+    else if (amt.base === 'ct') packs = amt.qty;  /* "2 Packungen Milch" bei 1-L-Milch */
+    return (packs && packs > 0) ? packs : null;
+  }
+
+  /* Anzeige-Menge eines Listeneintrags, z. B. "500 g" oder "1,5 kg" */
+  function amountText(it) {
+    if (!it || !it.am) return '';
+    var prod = lookup(it.k);
+    var pu = prod && unitOf(prod.u);
+    if (!pu) return '';
+    var val = (it.q || 1) * pu.mult;
+    if (pu.base === 'g') return val >= 1000 ? fmtNum(val / 1000) + ' kg' : fmtNum(val) + ' g';
+    if (pu.base === 'ml') return val >= 1000 ? fmtNum(val / 1000) + ' L' : fmtNum(val) + ' ml';
+    return '';
+  }
+
+  /* Die Menge nur dann als Etikett merken, wenn sie sich in Gewicht/Volumen ausdruecken laesst */
+  function amtFlag(prod, amt) {
+    var pu = prod && unitOf(prod.u);
+    return !!(amt && pu && (pu.base === 'g' || pu.base === 'ml'));
+  }
+
   /* Alle Produkte: eigene zuerst, dann die Datenbank. Keine Kategorien mehr. */
   function addCandidates() {
     var out = [], seen = {};
@@ -682,9 +786,13 @@
     q.addEventListener('input', function () { addState.q = q.value; paintAdd(listId); });
   }
 
-  function tileHtml(p) {
+  function tileHtml(p, amt) {
     var label = p.c === 'Eigene' ? p.n : disp(p.n);
-    return '<button class="tile" style="--c:' + catColor(p.c) + '" data-act="pick" data-n="' + esc(p.n) + '">' +
+    var pk = amt ? packsFor(p, amt) : null;
+    var attrs = '';
+    if (pk && pk !== 1) attrs += ' data-q="' + pk + '"';
+    if (pk && amt.label) attrs += ' data-a="' + esc(amt.label) + '"';
+    return '<button class="tile" style="--c:' + catColor(p.c) + '" data-act="pick" data-n="' + esc(p.n) + '"' + attrs + '>' +
       '<span class="em' + (isLetterTile(p.e) ? ' letter' : '') + '">' + esc(p.e) + '</span>' +
       '<span class="nm">' + esc(label) + '</span></button>';
   }
@@ -696,19 +804,38 @@
     if (!l) return;
     var body = $('#addBody');
     if (!body) return;
-    var q = norm(addState.q);
+    var amt = parseAmount(addState.q);
+    var q = norm(amt ? amt.rest : addState.q);
+    if (!q) amt = null;   /* nur "500 g" ohne Produkt: ganz normale Liste zeigen */
     var html;
     if (!q) {
-      if (!addFull) addFull = '<div class="grid small">' + addCandidates().map(tileHtml).join('') + '</div>';
-      html = addFull;
-    } else {
-      var items = addResults(q).slice(0, 80);
-      var exact = !items.some(function (i) { return norm(i.n) === q || norm(i.en || '') === q; });
-      var addNew = exact ? '<button class="btn block" style="margin:0 0 12px" data-act="custom" data-n="' + esc(addState.q.trim()) + '">' +
-        L_('„' + esc(addState.q.trim()) + '" neu anlegen', 'Create "' + esc(addState.q.trim()) + '"') + '</button>' : '';
-      html = addNew + (items.length ? '<div class="grid small">' + items.map(tileHtml).join('') + '</div>'
-        : '<div class="empty">' + L_('Nichts gefunden. Leg es oben als neues Produkt an.', 'Nothing found. Create it above as a new product.') + '</div>');
+      if (!amt) {
+        if (!addFull) addFull = '<div class="grid small">' + addCandidates().map(function (p) { return tileHtml(p); }).join('') + '</div>';
+        body.innerHTML = addFull;
+        body.scrollTop = 0;
+        return;
+      }
     }
+    var items = addResults(q).slice(0, 80);
+    var head = '';
+    if (amt && q && items.length) {
+      var top = items[0];
+      var pk = packsFor(top, amt);
+      if (pk) {
+        var price = priceFor(top.n, top.p == null ? 0 : top.p) * pk;
+        head = '<button class="btn block primary quick" data-act="pick" data-n="' + esc(top.n) + '"' +
+          (pk !== 1 ? ' data-q="' + pk + '"' : '') + (amt.label ? ' data-a="' + esc(amt.label) + '"' : '') + '>' +
+          '<span>' + esc((amt.label ? amt.label + ' ' : '') + disp(top.n)) + '</span>' +
+          '<span>' + eur(price) + '</span></button>';
+      }
+    }
+    var exact = q && !items.some(function (i) { return norm(i.n) === q || norm(i.en || '') === q; });
+    var name = amt && amt.rest ? amt.rest : addState.q.trim();
+    var addNew = exact ? '<button class="btn block" style="margin:0 0 12px" data-act="custom" data-n="' + esc(name) + '">' +
+      L_('„' + esc(name) + '" neu anlegen', 'Create "' + esc(name) + '"') + '</button>' : '';
+    html = head + addNew + (items.length
+      ? '<div class="grid small">' + items.map(function (p) { return tileHtml(p, amt); }).join('') + '</div>'
+      : '<div class="empty">' + L_('Nichts gefunden. Leg es oben als neues Produkt an.', 'Nothing found. Create it above as a new product.') + '</div>');
     body.innerHTML = html;
     body.scrollTop = 0; /* nach jeder Eingabe oben anfangen, damit die Suche sichtbar bleibt */
   }
@@ -722,9 +849,11 @@
       '<div class="sheethead"><div class="t">' + esc(disp(it.k)) + '</div><button class="icon ghost" data-act="closeSheet">✕</button></div>' +
       '<div class="sheetbody">' +
       '<div class="stepper"><button data-act="qty" data-id="' + it.id + '" data-d="-1">−</button>' +
-      '<div class="n">' + (it.q || 1) + '</div>' +
+      '<div class="n">' + esc(fmtNum(it.q || 1)) + '</div>' +
       '<button data-act="qty" data-id="' + it.id + '" data-d="1">+</button></div>' +
-      '<div class="field"><label>' + L_('Preis pro Stück (€)', 'Price per item (€)') + '</label>' +
+      (amountText(it) ? '<p class="note" style="text-align:center;margin:-6px 0 12px">' +
+        L_('Menge', 'Amount') + ': <b>' + esc(amountText(it)) + '</b> · ' + eur((it.p || 0) * (it.q || 1)) + '</p>' : '') +
+      '<div class="field"><label>' + esc((prod && prod.u ? L_('Preis pro ', 'Price per ') + prod.u : L_('Preis pro Stück', 'Price per item'))) + ' (€)</label>' +
       '<input id="price" type="number" inputmode="decimal" step="0.01" min="0" value="' + (it.p || 0).toFixed(2) + '"></div>' +
       '<p class="note">' + L_('Richtwert aus der Datenbank', 'Estimate from the database') +
       (prod ? ' (' + esc(prod.u) + ')' : '') + '. ' +
@@ -862,10 +991,12 @@
         var lst = getList(S.ui.listId);
         if (lst) {
           var name = el.getAttribute('data-n');
+          var pq = parseFloat(el.getAttribute('data-q'));
+          var pa = el.getAttribute('data-a') || '';
           var p = lookup(name);
-          if (p) addProduct(lst, p); else addCustom(lst, name);
+          if (p) addProduct(lst, p, pq, { label: pa }); else addCustom(lst, name, pq);
           render();
-          toast(disp(name) + L_(' hinzugefügt', ' added'));
+          toast((pa ? pa + ' ' : '') + disp(name) + L_(' hinzugefügt', ' added'));
         }
         break;
       }
@@ -997,7 +1128,8 @@
         var l7 = getList(S.ui.listId);
         var it7 = l7 && l7.items.filter(function (x) { return x.id === id; })[0];
         if (it7) {
-          it7.q = Math.max(1, (it7.q || 1) + parseInt(el.getAttribute('data-d'), 10));
+          var step7 = (it7.am && (it7.q || 1) < 1) ? 0.5 : 1;
+          it7.q = Math.max(it7.am ? 0.5 : 1, Math.round(((it7.q || 1) + step7 * parseInt(el.getAttribute('data-d'), 10)) * 100) / 100);
           it7.u = nowU(); touch(l7);
           sheetItem(S.ui.listId, it7.id); render();
         }

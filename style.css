@@ -136,8 +136,8 @@ a{color:var(--accent);text-decoration:none}
 }
 .tile .qty{
   position:absolute;top:6px;right:6px;min-width:19px;height:19px;border-radius:10px;
-  background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;padding:0 5px
+  background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:800;letter-spacing:-.2px;
+  display:flex;align-items:center;justify-content:center;padding:0 5px;white-space:nowrap
 }
 .tile.done .em{opacity:.32;filter:grayscale(.5)}
 .tile.done .nm{opacity:.45;text-decoration:line-through}
@@ -179,6 +179,8 @@ a{color:var(--accent);text-decoration:none}
   box-shadow:0 10px 22px var(--ring);
 }
 .btn.block{width:100%}
+.btn.quick{justify-content:space-between;margin:0 0 12px;padding:0 16px;font-size:14.5px;letter-spacing:-.1px}
+.btn.quick span:last-child{font-variant-numeric:tabular-nums;font-weight:750}
 .btn.small{height:36px;font-size:13px;padding:0 13px;border-radius:11px}
 .btn.danger{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .rowbtns{display:flex;gap:10px;margin-top:16px}
