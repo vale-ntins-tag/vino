@@ -5,7 +5,7 @@
   /* ================= Brand ================= */
   var BRAND = { name: 'Vino', tag: 'Einkaufslisten', logo: 'logo.png' };
   var logoImg = function (cls) { return '<img class="' + cls + '" src="' + BRAND.logo + '" alt="">'; };
-  var VERSION = '2.1.0';
+  var VERSION = '2.2.0';
   var SYNC_URL = 'https://korb-sync.v-bargstaedt.workers.dev';
   var LS = 'korb.v1'; // keep the old key: the name changed, the stored data must not
 
@@ -44,12 +44,13 @@
   var PRODUCTS = [];
   var PINDEX = {};
   var EN = window.KORB_EN || {};
+  var TAGS = window.KORB_TAGS || {};
   var CATS_EN = window.KORB_CATS_EN || {};
   (function () {
     var src = window.KORB_PRODUCTS || {};
     Object.keys(src).forEach(function (cat) {
       src[cat].forEach(function (p) {
-        var o = { n: p[0], en: EN[p[0]] || '', e: p[1], p: p[2], u: p[3], c: cat };
+        var o = { n: p[0], en: EN[p[0]] || '', e: p[1], p: p[2], u: p[3], c: cat, t: TAGS[p[0]] || '' };
         PRODUCTS.push(o);
         PINDEX[norm(p[0])] = o;
         if (o.en) PINDEX[norm(o.en)] = o;
@@ -600,71 +601,108 @@
   }
 
   /* ================= Sheets ================= */
-  function openSheet(inner) {
+  function openSheet(inner, cls) {
     var w = $('#sheetWrap');
-    w.innerHTML = '<div class="backdrop" data-act="closeSheet"></div><div class="sheet">' +
+    w.innerHTML = '<div class="backdrop" data-act="closeSheet"></div><div class="sheet' + (cls ? ' ' + cls : '') + '">' +
       '<div class="sheetgrab"></div>' + inner + '</div>';
     w.classList.add('open');
     w.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('sheet-open'); /* haelt die Seite dahinter still */
   }
   function closeSheet() {
     var w = $('#sheetWrap');
     w.classList.remove('open'); w.innerHTML = '';
     w.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('sheet-open');
   }
 
-  var addState = { cat: 'Obst', q: '' };
+  var addState = { q: '' };
+
+  /* Alle Produkte: eigene zuerst, dann die Datenbank. Keine Kategorien mehr. */
+  function addCandidates() {
+    var out = [], seen = {};
+    (S.custom || []).forEach(function (c) {
+      var k = norm(c.n); if (!k || seen[k]) return; seen[k] = 1;
+      out.push({ n: c.n, en: '', e: c.e, p: 0, c: 'Eigene', t: '' });
+    });
+    PRODUCTS.forEach(function (p) {
+      var k = norm(p.n); if (seen[k]) return; seen[k] = 1;
+      out.push(p);
+    });
+    return out;
+  }
+
+  function atWord(hay, q) { return (' ' + hay).indexOf(' ' + q) >= 0; }
+
+  /* Suche ueber Name, englischen Namen, Kategorie und verwandte Begriffe (Tags).
+     Treffer im Namen stehen vor Treffern, die nur ueber ein Tag gefunden wurden. */
+  function addResults(q) {
+    var all = addCandidates();
+    if (!q) return all;
+    var words = q.split(' ').filter(Boolean);
+    var hits = [];
+    all.forEach(function (p) {
+      var name = norm(p.n + ' ' + (p.en || ''));
+      var tags = norm((p.t || '') + ' ' + p.c + ' ' + (CATS_EN[p.c] || ''));
+      var hay = name + ' ' + tags;
+      for (var i = 0; i < words.length; i++) { if (hay.indexOf(words[i]) < 0) return; }
+      var score;
+      if (name === q) score = 0;
+      else if (atWord(name, q)) score = 1;      /* Name faengt mit dem Wort an */
+      else if (atWord(tags, q)) score = 2;      /* verwandter Begriff (Marke, Synonym) */
+      else if (name.indexOf(q) >= 0) score = 3;
+      else if (tags.indexOf(q) >= 0) score = 4;
+      else score = 5;
+      hits.push({ s: score, p: p });
+    });
+    hits.sort(function (a, b) { return a.s - b.s || a.p.n.localeCompare(b.p.n, 'de'); });
+    return hits.map(function (h) { return h.p; });
+  }
 
   function sheetAdd(listId) {
-    addState = { cat: 'Obst', q: '' };
+    addState = { q: '' };
+    addFull = '';
     openSheet(
       '<div class="sheethead"><input class="search" id="q" placeholder="' +
       esc(L_('Produkt suchen oder neu anlegen', 'Search a product or create one')) + '" autocomplete="off">' +
       '<button class="icon ghost" data-act="closeSheet">✕</button></div>' +
-      '<div class="chips" id="chips"></div>' +
-      '<div class="sheetbody" id="addBody"></div>'
+      '<div class="sheetbody" id="addBody"></div>',
+      'tall'
     );
-    var chips = ['Eigene'].concat(CATS);
-    $('#chips').innerHTML = chips.map(function (c) {
-      return '<button class="chip' + (c === addState.cat ? ' on' : '') + '" data-act="cat" data-cat="' + esc(c) + '">' +
-        esc(catName(c)) + '</button>';
-    }).join('');
     paintAdd(listId);
     var q = $('#q');
     q.addEventListener('input', function () { addState.q = q.value; paintAdd(listId); });
   }
 
+  function tileHtml(p) {
+    var label = p.c === 'Eigene' ? p.n : disp(p.n);
+    return '<button class="tile" style="--c:' + catColor(p.c) + '" data-act="pick" data-n="' + esc(p.n) + '">' +
+      '<span class="em' + (isLetterTile(p.e) ? ' letter' : '') + '">' + esc(p.e) + '</span>' +
+      '<span class="nm">' + esc(label) + '</span></button>';
+  }
+
+  var addFull = ''; /* fertig gerenderte Gesamtliste, damit das Leeren der Suche nicht neu baut */
+
   function paintAdd(listId) {
     var l = getList(listId);
     if (!l) return;
+    var body = $('#addBody');
+    if (!body) return;
     var q = norm(addState.q);
-    var items;
-    if (q) {
-      items = PRODUCTS.filter(function (p) { return norm(p.n).indexOf(q) >= 0 || norm(p.en).indexOf(q) >= 0; }).slice(0, 60);
-      var custom = S.custom.filter(function (c) { return norm(c.n).indexOf(q) >= 0; })
-        .map(function (c) { return { n: c.n, e: c.e, p: 0, c: 'Eigene' }; });
-      custom.forEach(function (c) { if (!items.some(function (i) { return norm(i.n) === norm(c.n); })) items.unshift(c); });
-    } else if (addState.cat === 'Eigene') {
-      items = S.custom.map(function (c) { return { n: c.n, e: c.e, p: 0, c: 'Eigene' }; });
+    var html;
+    if (!q) {
+      if (!addFull) addFull = '<div class="grid small">' + addCandidates().map(tileHtml).join('') + '</div>';
+      html = addFull;
     } else {
-      items = PRODUCTS.filter(function (p) { return p.c === addState.cat; })
-        .sort(function (a, b) { return a.n.localeCompare(b.n, 'de'); });
+      var items = addResults(q).slice(0, 80);
+      var exact = !items.some(function (i) { return norm(i.n) === q || norm(i.en || '') === q; });
+      var addNew = exact ? '<button class="btn block" style="margin:0 0 12px" data-act="custom" data-n="' + esc(addState.q.trim()) + '">' +
+        L_('„' + esc(addState.q.trim()) + '" neu anlegen', 'Create "' + esc(addState.q.trim()) + '"') + '</button>' : '';
+      html = addNew + (items.length ? '<div class="grid small">' + items.map(tileHtml).join('') + '</div>'
+        : '<div class="empty">' + L_('Nichts gefunden. Leg es oben als neues Produkt an.', 'Nothing found. Create it above as a new product.') + '</div>');
     }
-
-    var tiles = items.map(function (p) {
-      var label = p.c === 'Eigene' ? p.n : disp(p.n);
-      return '<button class="tile" style="--c:' + catColor(p.c) + '" data-act="pick" data-n="' + esc(p.n) + '">' +
-        '<span class="em' + (isLetterTile(p.e) ? ' letter' : '') + '">' + esc(p.e) + '</span>' +
-        '<span class="nm">' + esc(label) + '</span></button>';
-    }).join('');
-
-    var exact = q && !items.some(function (i) { return norm(i.n) === q || norm(i.en || '') === q; });
-    var addNew = exact ? '<button class="btn block" style="margin:0 0 12px" data-act="custom" data-n="' + esc(addState.q.trim()) + '">' +
-      L_('„' + esc(addState.q.trim()) + '" neu anlegen', 'Create "' + esc(addState.q.trim()) + '"') + '</button>' : '';
-
-    $('#addBody').innerHTML = addNew + (tiles ? '<div class="grid small">' + tiles + '</div>'
-      : (q ? '<div class="empty">' + L_('Nichts gefunden. Leg es oben als neues Produkt an.', 'Nothing found. Create it above as a new product.') + '</div>'
-        : '<div class="empty">' + L_('Noch keine eigenen Produkte.', 'No custom products yet.') + '</div>'));
+    body.innerHTML = html;
+    body.scrollTop = 0; /* nach jeder Eingabe oben anfangen, damit die Suche sichtbar bleibt */
   }
 
   function sheetItem(listId, itemId) {
@@ -812,13 +850,6 @@
         break;
       }
       case 'add': sheetAdd(id || S.ui.listId); break;
-      case 'cat':
-        addState.cat = el.getAttribute('data-cat'); addState.q = '';
-        var qq = $('#q'); if (qq) qq.value = '';
-        Array.prototype.forEach.call(document.querySelectorAll('#chips .chip'), function (c) {
-          c.classList.toggle('on', c.getAttribute('data-cat') === addState.cat);
-        });
-        paintAdd(S.ui.listId); break;
       case 'pick': {
         var lst = getList(S.ui.listId);
         if (lst) {

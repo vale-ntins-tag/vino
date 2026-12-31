@@ -832,3 +832,153 @@ window.KORB_PRODUCTS = {
   };
   for (var c in add) { if (window.KORB_PRODUCTS[c]) window.KORB_PRODUCTS[c] = window.KORB_PRODUCTS[c].concat(add[c]); }
 })();
+
+/* Verwandte Suchbegriffe: Marken, Synonyme, gebraeuchliche Kurzformen.
+   Suche findet damit auch Produkte, die den Begriff nicht im Namen haben
+   (z. B. "Ritz" -> Butterkekse, "Klopapier" -> Toilettenpapier). */
+window.KORB_TAGS = {
+  /* Brot & Backwaren */
+  "Butterkekse": "Ritz Cracker Keks Biscuits",
+  "Kekse": "Keks Biscuits Butterkekse Plaetzchen",
+  "Keksmischung": "Kekse Biscuits Gebaeck",
+  "Cookies": "Kekse Cookies Biscuits",
+  "Knaeckebrot": "Knaecke Crispbread",
+  "Knäckebrot": "Knaecke Crispbread",
+  "Toastbrot": "Toast Sandwichbrot",
+  "Vollkorntoast": "Toast",
+  "Croissants": "Croissant Hoernchen",
+  "Hörnchen": "Croissant Hoernchen",
+  "Laugenbrezel": "Brezel Laugen Pretzel",
+  "Laugenstangen": "Brezel Laugen Pretzel",
+  "Bagel": "Bagels",
+  "Donuts": "Donut Doughnut",
+  "Berliner": "Krapfen Donut",
+  "Kuchen": "Torte Cake",
+  "Zwieback": "Zwieback Rusk",
+  "Waffeln": "Waffel",
+
+  /* Suesses & Snacks */
+  "Chips": "Crisps Chipsy Knabberei Snack",
+  "Salzstangen": "Salzstangen Knabberei Snack",
+  "Popcorn": "Popcorn Kino Snack",
+  "Gummibaerchen": "Haribo Gummibaeren Suessigkeiten",
+  "Gummibärchen": "Haribo Gummibaeren Suessigkeiten",
+  "Fruchtgummi": "Haribo Weingummi Suessigkeiten",
+  "Lakritz": "Lakritz Suessholz",
+  "Schokolade Vollmilch": "Milka Schoko Schokolade Tafel",
+  "Zartbitterschokolade": "Schoko dunkle Schokolade",
+  "Weiße Schokolade": "Schoko weisse Schokolade",
+  "Nussschokolade": "Schoko Nuss",
+  "Schokoriegel": "Snickers Mars Twix Riegel",
+  "Müsliriegel": "Riegel Snack",
+  "Studentenfutter": "Nussmix Trockenobst",
+  "Salzmandeln": "Nuesse Mandeln Snack",
+  "Erdnüsse": "Peanuts Nuesse",
+  "Pistazien": "Nuesse",
+  "Pralinen": "Pralinen Schokolade",
+  "Bonbons": "Bonbon Suessigkeiten",
+  "Marshmallows": "Marshmallow",
+  "Lebkuchen": "Lebkuchen Weihnachten",
+  "Spekulatius": "Spekulatius Weihnachten",
+  "Kaugummi": "Kaugummi",
+
+  /* Getraenke */
+  "Cola": "Coca Cola Coke Limo",
+  "Cola Zero": "Coca Cola Zero Coke Light Limo",
+  "Fanta": "Orangenlimonade Limo",
+  "Sprite": "Zitronenlimonade Limo 7up",
+  "Limonade": "Limo",
+  "Wasser still": "Mineralwasser Wasser",
+  "Wasser sprudel": "Mineralwasser Sprudel Wasser",
+  "Energydrink": "Red Bull Monster Energy",
+  "Eistee": "Eistee Ice Tea",
+  "Bier": "Pils Bier",
+  "Sekt": "Champagner Prosecco",
+  "Kakao": "Kakao Schoko Trinkkakao",
+
+  /* Kaffee & Tee */
+  "Kaffee gemahlen": "Kaffee Kaffeepulver",
+  "Kaffeebohnen": "Kaffee Bohnen",
+  "Kaffeekapseln": "Nespresso Kapseln",
+  "Kaffeepads": "Senseo Pads",
+  "Espresso": "Espresso Kaffee",
+
+  /* Vorrat & Konserven */
+  "Nuss-Nugat-Creme": "Nutella Schokocreme Brotaufstrich",
+  "Marmelade": "Konfituere Brotaufstrich",
+  "Erdbeerkonfitüre": "Marmelade Konfituere",
+  "Erdnussbutter": "Peanut Butter Erdnuss",
+  "Ketchup": "Heinz Ketchup",
+  "Mayonnaise": "Mayo",
+  "Haferflocken": "Porridge Oats Fruehstueck",
+  "Cornflakes": "Fruehstueck Cerealien",
+  "Müsli": "Fruehstueck Cerealien",
+  "Honig": "Honig Brotaufstrich",
+  "Olivenöl": "Oel Olivenoel",
+  "Passierte Tomaten": "Tomatensauce Sugo",
+  "Thunfisch (Dose)": "Tuna Dose",
+  "Kichererbsen": "Hummus Kichererbsen",
+  "Tofu": "Tofu Vegetarisch Vegan",
+
+  /* Nudeln & Reis */
+  "Spaghetti": "Pasta Nudeln",
+  "Penne": "Pasta Nudeln",
+  "Fusilli": "Pasta Nudeln",
+  "Instantnudeln": "Ramen Cup Noodles",
+
+  /* Gewuerze & Saucen */
+  "Tabasco": "Scharf Chili Sauce",
+  "Sriracha": "Scharf Chili Sauce",
+
+  /* Milch & Eier */
+  "Milch": "Vollmilch Milch",
+  "Margarine": "Rama Margarine",
+  "Joghurt natur": "Joghurt Naturjoghurt",
+  "Eier": "Eier Ei",
+
+  /* Kaese & Wurst */
+  "Gouda": "Kaese Scheiben Kaesescheiben",
+  "Mozzarella": "Kaese Pizza",
+  "Salami": "Wurst Salami",
+
+  /* Fleisch & Fisch */
+  "Hähnchenbrust": "Haehnchen Chicken Huhn",
+  "Hack gemischt": "Hackfleisch Faschiertes",
+  "Fischstäbchen": "Iglo Fischstaebchen",
+
+  /* Obst & Gemuese */
+  "Äpfel": "Apfel",
+  "Bananen": "Banane",
+  "Kartoffeln": "Kartoffel Erdapfel",
+  "Tomaten": "Tomate",
+  "Zwiebeln": "Zwiebel",
+  "Möhren": "Karotten Mohrrueben",
+
+  /* Tiefkuehl */
+  "Pizza": "Tiefkuehlpizza Pizza",
+  "Pommes": "Fritten Pommes",
+  "Vanilleeis": "Eis Speiseeis",
+  "Eiscreme": "Eis Speiseeis",
+
+  /* Haushalt & Drogerie */
+  "Toilettenpapier": "Klopapier WC Papier",
+  "Küchenrolle": "Zewa Kuechenpapier",
+  "Taschentücher": "Tempo Taschentuecher",
+  "Spülmittel": "Pril Spueli",
+  "Geschirrspültabs": "Somat Finish Tabs",
+  "Waschmittel": "Persil Ariel Waschpulver",
+  "Müllbeutel": "Muellsack Muellbeutel",
+  "Frischhaltefolie": "Frischhaltefolie Klarsichtfolie",
+  "Alufolie": "Aluminiumfolie Alufolie",
+  "Zahnpasta": "Zahncreme",
+  "Shampoo": "Haarwaesche",
+  "Batterien": "AA AAA Batterie",
+  "Pflaster": "Hansaplast Pflaster",
+  "Schmerztabletten": "Ibuprofen Paracetamol",
+  "Sonnencreme": "Sonnenmilch",
+  "Katzenstreu": "Katzenstreu",
+
+  /* Tierbedarf */
+  "Katzenfutter": "Katzenfutter Katze",
+  "Hundefutter": "Hundefutter Hund"
+};

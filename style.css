@@ -57,6 +57,15 @@
 html{color-scheme:light}
 [data-theme="dark"]{color-scheme:dark}
 html,body{margin:0;padding:0}
+html{background:var(--bg);height:100%}
+body{min-height:100%}
+/* iOS Home-Screen-App: der Layout-Viewport ist um die Statusbar kuerzer als der Bildschirm
+   (WebKit-Bug 313800, black-translucent). Eine Wurzel in 100vh laesst iOS die App auf die
+   volle Bildschirmhoehe ziehen, sonst bleibt unten ein toter Streifen. */
+@media (display-mode:standalone),(display-mode:fullscreen){ html{height:100vh} }
+/* Solange ein Sheet offen ist, darf das Dokument nicht scrollen: iOS scrollt sonst beim
+   Fokussieren des Suchfelds die Seite und alle fixen Elemente rutschen nach oben. */
+html.sheet-open,html.sheet-open body{overflow:hidden}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:clip;overscroll-behavior-x:none} /* clip, not hidden: hidden would break the sticky top bar */
 body{
@@ -243,8 +252,16 @@ a{color:var(--accent);text-decoration:none}
 .sheet{
   position:absolute;left:0;right:0;bottom:0;background:var(--sheet-bg);
   border-radius:24px 24px 0 0;border-top:1px solid var(--line);
-  max-height:92vh;display:flex;flex-direction:column;animation:up .24s cubic-bezier(.2,.8,.2,1);
+  max-height:calc(100% - 56px);display:flex;flex-direction:column;animation:up .24s cubic-bezier(.2,.8,.2,1);
   padding-bottom:env(safe-area-inset-bottom);box-shadow:var(--shadow-lg)
+}
+/* Such-Sheet: feste Hoehe, damit die Liste beim Tippen nicht springt und oben unter der
+   Statusbar Platz bleibt (56px = Statusbar 47px + Luft) */
+.sheet.tall{height:calc(100% - 56px)}
+@supports (height:100dvh){
+  /* im Browser-Tab ist 100% der Layout-Viewport inkl. Werkzeugleisten: auf die sichtbare Hoehe begrenzen */
+  .sheet{max-height:min(calc(100% - 56px),calc(100dvh - 56px))}
+  .sheet.tall{height:min(calc(100% - 56px),calc(100dvh - 56px))}
 }
 @keyframes up{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -257,14 +274,6 @@ a{color:var(--accent);text-decoration:none}
   padding:0 13px;font-size:16px;outline:none;transition:border-color .18s ease,box-shadow .18s ease
 }
 .search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
-.chips{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scrollbar-width:none;min-height:50px;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chip{
-  flex:0 0 auto;height:34px;padding:0 14px;border-radius:17px;background:var(--surface-2);
-  border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2);
-  display:flex;align-items:center;white-space:nowrap;transition:background .18s ease,color .18s ease
-}
-.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .empty{text-align:center;color:var(--muted);padding:26px 16px;font-size:13.5px;line-height:1.55}
 .empty .big{display:block;margin-bottom:12px;line-height:0}
 
